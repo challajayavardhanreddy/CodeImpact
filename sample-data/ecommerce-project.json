@@ -1,0 +1,255 @@
+{
+  "project": {
+    "name": "Storefront",
+    "description": "Customer accounts, product discovery and checkout for an online store.",
+    "stack": "React, Express, MongoDB, Redis"
+  },
+  "components": [
+    {
+      "alias": "login",
+      "name": "Login Page",
+      "type": "Frontend",
+      "technology": "React",
+      "criticality": "High",
+      "description": "Starts a user session."
+    },
+    {
+      "alias": "signup",
+      "name": "Registration Page",
+      "type": "Frontend",
+      "technology": "React",
+      "criticality": "Medium",
+      "description": "Creates a customer account."
+    },
+    {
+      "alias": "account",
+      "name": "User Dashboard",
+      "type": "Frontend",
+      "technology": "React",
+      "criticality": "Medium",
+      "description": "Shows the profile and order history."
+    },
+    {
+      "alias": "product",
+      "name": "Product Page",
+      "type": "Frontend",
+      "technology": "React",
+      "criticality": "Medium",
+      "description": "Shows product details and availability."
+    },
+    {
+      "alias": "cart",
+      "name": "Shopping Cart",
+      "type": "Frontend",
+      "technology": "React",
+      "criticality": "High",
+      "description": "Shows current prices and quantities."
+    },
+    {
+      "alias": "checkout",
+      "name": "Checkout Page",
+      "type": "Frontend",
+      "technology": "React",
+      "criticality": "Critical",
+      "description": "Submits an authenticated order."
+    },
+    {
+      "alias": "auth",
+      "name": "Authentication API",
+      "type": "Authentication",
+      "technology": "Express",
+      "criticality": "Critical",
+      "description": "Validates credentials and verifies customer tokens."
+    },
+    {
+      "alias": "catalog",
+      "name": "Product API",
+      "type": "API",
+      "technology": "Express",
+      "criticality": "High",
+      "description": "Serves product metadata and availability."
+    },
+    {
+      "alias": "order",
+      "name": "Order API",
+      "type": "API",
+      "technology": "Express",
+      "criticality": "Critical",
+      "description": "Checks identity, reserves inventory and charges customers."
+    },
+    {
+      "alias": "stock",
+      "name": "Inventory Service",
+      "type": "Microservice",
+      "technology": "Node.js",
+      "criticality": "High",
+      "description": "Reserves and releases available units."
+    },
+    {
+      "alias": "payment",
+      "name": "Payment Service",
+      "type": "Microservice",
+      "technology": "Node.js",
+      "criticality": "Critical",
+      "description": "Authorizes and captures payments."
+    },
+    {
+      "alias": "notify",
+      "name": "Notification Service",
+      "type": "Microservice",
+      "technology": "Node.js",
+      "criticality": "Medium",
+      "description": "Queues transactional mail."
+    },
+    {
+      "alias": "users",
+      "name": "User Database",
+      "type": "Database",
+      "technology": "MongoDB",
+      "criticality": "Critical",
+      "description": "Stores customer identities."
+    },
+    {
+      "alias": "products",
+      "name": "Product Database",
+      "type": "Database",
+      "technology": "MongoDB",
+      "criticality": "High",
+      "description": "Stores catalog data and stock levels."
+    },
+    {
+      "alias": "orders",
+      "name": "Order Database",
+      "type": "Database",
+      "technology": "MongoDB",
+      "criticality": "Critical",
+      "description": "Stores order history."
+    },
+    {
+      "alias": "gateway",
+      "name": "Payment Gateway",
+      "type": "External service",
+      "technology": "HTTPS",
+      "criticality": "Critical",
+      "description": "Processes payment requests."
+    },
+    {
+      "alias": "email",
+      "name": "Email Service",
+      "type": "External service",
+      "technology": "SMTP",
+      "criticality": "Low",
+      "description": "Delivers email notifications."
+    },
+    {
+      "alias": "cache",
+      "name": "Catalog Cache",
+      "type": "Backend",
+      "technology": "Redis",
+      "criticality": "Low",
+      "description": "Caches frequently read product details."
+    }
+  ],
+  "dependencies": [
+    {
+      "source": "login",
+      "target": "auth",
+      "type": "Authentication"
+    },
+    {
+      "source": "signup",
+      "target": "auth",
+      "type": "Authentication"
+    },
+    {
+      "source": "account",
+      "target": "auth",
+      "type": "Authentication"
+    },
+    {
+      "source": "account",
+      "target": "order",
+      "type": "API call"
+    },
+    {
+      "source": "product",
+      "target": "catalog",
+      "type": "API call"
+    },
+    {
+      "source": "cart",
+      "target": "catalog",
+      "type": "API call"
+    },
+    {
+      "source": "checkout",
+      "target": "order",
+      "type": "API call"
+    },
+    {
+      "source": "checkout",
+      "target": "auth",
+      "type": "Authentication"
+    },
+    {
+      "source": "auth",
+      "target": "users",
+      "type": "Database access"
+    },
+    {
+      "source": "catalog",
+      "target": "products",
+      "type": "Database access"
+    },
+    {
+      "source": "catalog",
+      "target": "stock",
+      "type": "Service communication"
+    },
+    {
+      "source": "catalog",
+      "target": "cache",
+      "type": "Service communication"
+    },
+    {
+      "source": "order",
+      "target": "auth",
+      "type": "Authentication"
+    },
+    {
+      "source": "order",
+      "target": "orders",
+      "type": "Database access"
+    },
+    {
+      "source": "order",
+      "target": "payment",
+      "type": "Service communication"
+    },
+    {
+      "source": "order",
+      "target": "stock",
+      "type": "Service communication"
+    },
+    {
+      "source": "order",
+      "target": "notify",
+      "type": "Service communication"
+    },
+    {
+      "source": "payment",
+      "target": "gateway",
+      "type": "External integration"
+    },
+    {
+      "source": "stock",
+      "target": "products",
+      "type": "Database access"
+    },
+    {
+      "source": "notify",
+      "target": "email",
+      "type": "External integration"
+    }
+  ]
+}

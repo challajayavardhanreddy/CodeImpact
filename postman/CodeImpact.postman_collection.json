@@ -1,0 +1,1012 @@
+{
+  "info": {
+    "name": "CodeImpact API",
+    "description": "Use a fresh local demo account. The final DELETE requests remove fixtures. Enable the cookie jar.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-CodeImpact",
+            "value": "1"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/health",
+          "host": ["{{baseUrl}}"],
+          "path": ["health"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected response\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Register",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-CodeImpact",
+            "value": "1"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/auth/register",
+          "host": ["{{baseUrl}}"],
+          "path": ["auth", "register"]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Demo\",\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected response\", function () { pm.response.to.have.status(201); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Login",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-CodeImpact",
+            "value": "1"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/auth/login",
+          "host": ["{{baseUrl}}"],
+          "path": ["auth", "login"]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected response\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Current user",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-CodeImpact",
+            "value": "1"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/auth/me",
+          "host": ["{{baseUrl}}"],
+          "path": ["auth", "me"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected response\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create project",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-CodeImpact",
+            "value": "1"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/projects",
+          "host": ["{{baseUrl}}"],
+          "path": ["projects"]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Postman example\",\n  \"stack\": \"MERN\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected response\", function () { pm.response.to.have.status(201); });",
+              "if (pm.response.code === 201) pm.environment.set(\"projectId\", pm.response.json().data._id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "List projects",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-CodeImpact",
+            "value": "1"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/projects",
+          "host": ["{{baseUrl}}"],
+          "path": ["projects"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected response\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Read project",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-CodeImpact",
+            "value": "1"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/projects/{{projectId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["projects", "{{projectId}}"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected response\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Update project",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "X-CodeImpact",
+            "value": "1"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/projects/{{projectId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["projects", "{{projectId}}"]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Account example\",\n  \"description\": \"API walkthrough\",\n  \"stack\": \"React, Express\",\n  \"github\": \"\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected response\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create caller",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-CodeImpact",
+            "value": "1"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/projects/{{projectId}}/components",
+          "host": ["{{baseUrl}}"],
+          "path": ["projects", "{{projectId}}", "components"]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Login\",\n  \"type\": \"Frontend\",\n  \"criticality\": \"High\",\n  \"description\": \"Postman demo\",\n  \"technology\": \"JavaScript\",\n  \"filePath\": \"\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected response\", function () { pm.response.to.have.status(201); });",
+              "if (pm.response.code === 201) pm.environment.set(\"sourceId\", pm.response.json().data._id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create provider",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-CodeImpact",
+            "value": "1"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/projects/{{projectId}}/components",
+          "host": ["{{baseUrl}}"],
+          "path": ["projects", "{{projectId}}", "components"]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Authentication\",\n  \"type\": \"API\",\n  \"criticality\": \"High\",\n  \"description\": \"Postman demo\",\n  \"technology\": \"JavaScript\",\n  \"filePath\": \"\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected response\", function () { pm.response.to.have.status(201); });",
+              "if (pm.response.code === 201) pm.environment.set(\"targetId\", pm.response.json().data._id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Update caller",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "X-CodeImpact",
+            "value": "1"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/components/{{sourceId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["components", "{{sourceId}}"]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Account Login\",\n  \"type\": \"Frontend\",\n  \"criticality\": \"High\",\n  \"description\": \"Postman demo\",\n  \"technology\": \"JavaScript\",\n  \"filePath\": \"\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected response\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "List components",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-CodeImpact",
+            "value": "1"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/projects/{{projectId}}/components",
+          "host": ["{{baseUrl}}"],
+          "path": ["projects", "{{projectId}}", "components"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected response\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Connect components",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-CodeImpact",
+            "value": "1"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/projects/{{projectId}}/dependencies",
+          "host": ["{{baseUrl}}"],
+          "path": ["projects", "{{projectId}}", "dependencies"]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"source\": \"{{sourceId}}\",\n  \"target\": \"{{targetId}}\",\n  \"type\": \"API call\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected response\", function () { pm.response.to.have.status(201); });",
+              "if (pm.response.code === 201) pm.environment.set(\"dependencyId\", pm.response.json().data._id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "List dependencies",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-CodeImpact",
+            "value": "1"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/projects/{{projectId}}/dependencies",
+          "host": ["{{baseUrl}}"],
+          "path": ["projects", "{{projectId}}", "dependencies"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected response\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Graph",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-CodeImpact",
+            "value": "1"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/projects/{{projectId}}/graph",
+          "host": ["{{baseUrl}}"],
+          "path": ["projects", "{{projectId}}", "graph"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected response\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cycles",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-CodeImpact",
+            "value": "1"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/projects/{{projectId}}/cycles",
+          "host": ["{{baseUrl}}"],
+          "path": ["projects", "{{projectId}}", "cycles"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected response\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Analyze provider",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-CodeImpact",
+            "value": "1"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/projects/{{projectId}}/analyze",
+          "host": ["{{baseUrl}}"],
+          "path": ["projects", "{{projectId}}", "analyze"]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"componentId\": \"{{targetId}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected response\", function () { pm.response.to.have.status(201); });",
+              "if (pm.response.code === 201) pm.environment.set(\"analysisId\", pm.response.json().data._id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "History",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-CodeImpact",
+            "value": "1"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/projects/{{projectId}}/analyses",
+          "host": ["{{baseUrl}}"],
+          "path": ["projects", "{{projectId}}", "analyses"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected response\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Report",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-CodeImpact",
+            "value": "1"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/analyses/{{analysisId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["analyses", "{{analysisId}}"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected response\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dashboard",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-CodeImpact",
+            "value": "1"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/dashboard",
+          "host": ["{{baseUrl}}"],
+          "path": ["dashboard"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected response\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Export JSON",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-CodeImpact",
+            "value": "1"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/projects/{{projectId}}/export",
+          "host": ["{{baseUrl}}"],
+          "path": ["projects", "{{projectId}}", "export"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected response\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Import JSON",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-CodeImpact",
+            "value": "1"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/projects/import",
+          "host": ["{{baseUrl}}"],
+          "path": ["projects", "import"]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"project\": {\n    \"name\": \"Account portal\",\n    \"description\": \"A small example for your first import.\",\n    \"stack\": \"React, Express\"\n  },\n  \"components\": [\n    {\n      \"alias\": \"web\",\n      \"name\": \"Login Page\",\n      \"type\": \"Frontend\",\n      \"technology\": \"React\",\n      \"criticality\": \"Medium\",\n      \"description\": \"Allows users to sign in.\"\n    },\n    {\n      \"alias\": \"auth\",\n      \"name\": \"Auth API\",\n      \"type\": \"API\",\n      \"technology\": \"Express\",\n      \"criticality\": \"High\",\n      \"description\": \"Checks credentials.\"\n    }\n  ],\n  \"dependencies\": [\n    {\n      \"source\": \"web\",\n      \"target\": \"auth\",\n      \"type\": \"API call\"\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected response\", function () { pm.response.to.have.status(201); });",
+              "if (pm.response.code === 201) pm.environment.set(\"importedId\", pm.response.json().data._id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Load sample",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-CodeImpact",
+            "value": "1"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/projects/sample",
+          "host": ["{{baseUrl}}"],
+          "path": ["projects", "sample"]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"kind\": \"circular\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected response\", function () { pm.response.to.have.status(201); });",
+              "if (pm.response.code === 201) pm.environment.set(\"sampleId\", pm.response.json().data._id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Delete report",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "X-CodeImpact",
+            "value": "1"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/analyses/{{analysisId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["analyses", "{{analysisId}}"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected response\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Delete dependency",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "X-CodeImpact",
+            "value": "1"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/dependencies/{{dependencyId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["dependencies", "{{dependencyId}}"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected response\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Delete caller",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "X-CodeImpact",
+            "value": "1"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/components/{{sourceId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["components", "{{sourceId}}"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected response\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Delete project",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "X-CodeImpact",
+            "value": "1"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/projects/{{projectId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["projects", "{{projectId}}"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected response\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Delete imported fixture",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "X-CodeImpact",
+            "value": "1"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/projects/{{importedId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["projects", "{{importedId}}"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected response\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Delete sample fixture",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "X-CodeImpact",
+            "value": "1"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/projects/{{sampleId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["projects", "{{sampleId}}"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected response\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Logout",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-CodeImpact",
+            "value": "1"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/auth/logout",
+          "host": ["{{baseUrl}}"],
+          "path": ["auth", "logout"]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected response\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

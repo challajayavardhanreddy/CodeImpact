@@ -1,0 +1,107 @@
+{
+  "project": {
+    "name": "Dispatch network",
+    "description": "Two circular service groups share an order fulfillment workflow.",
+    "stack": "React, Node.js, PostgreSQL"
+  },
+  "components": [
+    {
+      "alias": "portal",
+      "name": "Operations Portal",
+      "type": "Frontend",
+      "technology": "React",
+      "criticality": "High",
+      "description": "Tracks active orders."
+    },
+    {
+      "alias": "order",
+      "name": "Order Service",
+      "type": "API",
+      "technology": "Express",
+      "criticality": "Critical",
+      "description": "Creates and routes orders."
+    },
+    {
+      "alias": "reserve",
+      "name": "Reservation Service",
+      "type": "Microservice",
+      "technology": "Node.js",
+      "criticality": "Critical",
+      "description": "Allocates stock."
+    },
+    {
+      "alias": "ship",
+      "name": "Shipping Service",
+      "type": "Microservice",
+      "technology": "Node.js",
+      "criticality": "High",
+      "description": "Confirms dispatch with the order service."
+    },
+    {
+      "alias": "rates",
+      "name": "Rate Engine",
+      "type": "Library",
+      "technology": "JavaScript",
+      "criticality": "Medium",
+      "description": "Calculates shipping charges."
+    },
+    {
+      "alias": "zone",
+      "name": "Zone Lookup",
+      "type": "Utility",
+      "technology": "JavaScript",
+      "criticality": "Low",
+      "description": "Checks zone-specific rates."
+    },
+    {
+      "alias": "db",
+      "name": "Dispatch Database",
+      "type": "Database",
+      "technology": "PostgreSQL",
+      "criticality": "Critical",
+      "description": "Stores reservations."
+    }
+  ],
+  "dependencies": [
+    {
+      "source": "portal",
+      "target": "order",
+      "type": "API call"
+    },
+    {
+      "source": "order",
+      "target": "reserve",
+      "type": "Service communication"
+    },
+    {
+      "source": "reserve",
+      "target": "ship",
+      "type": "Service communication"
+    },
+    {
+      "source": "ship",
+      "target": "order",
+      "type": "Service communication"
+    },
+    {
+      "source": "ship",
+      "target": "rates",
+      "type": "Module import"
+    },
+    {
+      "source": "rates",
+      "target": "zone",
+      "type": "Module import"
+    },
+    {
+      "source": "zone",
+      "target": "rates",
+      "type": "Module import"
+    },
+    {
+      "source": "reserve",
+      "target": "db",
+      "type": "Database access"
+    }
+  ]
+}

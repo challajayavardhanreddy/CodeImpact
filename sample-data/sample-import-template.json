@@ -1,0 +1,32 @@
+{
+  "project": {
+    "name": "Account portal",
+    "description": "A small example for your first import.",
+    "stack": "React, Express"
+  },
+  "components": [
+    {
+      "alias": "web",
+      "name": "Login Page",
+      "type": "Frontend",
+      "technology": "React",
+      "criticality": "Medium",
+      "description": "Allows users to sign in."
+    },
+    {
+      "alias": "auth",
+      "name": "Auth API",
+      "type": "API",
+      "technology": "Express",
+      "criticality": "High",
+      "description": "Checks credentials."
+    }
+  ],
+  "dependencies": [
+    {
+      "source": "web",
+      "target": "auth",
+      "type": "API call"
+    }
+  ]
+}

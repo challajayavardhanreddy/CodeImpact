@@ -9,6 +9,7 @@ Run on 17 December 2026 in a Linux environment with Node 24.24.0, npm 11.21.3, M
 | `npm install` and clean `npm ci`      | Both workspaces resolve from the root                     | Both succeeded. The extracted copy installed 595 packages with npm ci.                                                                                  |
 | `npm run setup` twice                 | Create missing files, then leave them untouched           | Both files created on first run, both kept on second run.                                                                                               |
 | `npm run dev` from a clean extraction | Vite on localhost:5173 and the API on localhost:4000      | Both responded. A disposable MongoDB instance with an isolated data directory was used.                                                                 |
+| `npm run test:graph`                  | Run the graph suite without a database                    | **28 passed**, including the [two Activity 1 cases](code0-usage.md#follow-up-request-to-codezero). These tests also run in the full suite.              |
 | `npm test`                            | Graph, REST, collection replay, UI and scanner cases pass | **69 passed**, 56 server and 13 client, across five files. The original package passed 67 tests.                                                        |
 | `npm run lint`                        | No errors or warnings from ESLint                         | Passed.                                                                                                                                                 |
 | `npm run build`                       | Vite writes client/dist                                   | Passed, including graph, chart and scanner bundles.                                                                                                     |
@@ -48,6 +49,7 @@ The second startup check used the root development command with an independent d
 ```powershell
 npm ci
 npm run setup
+npm run test:graph
 npm test
 npm run lint
 npm run build

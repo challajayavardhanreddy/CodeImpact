@@ -1,14 +1,16 @@
 # CodeImpact
 
-**Understand dependencies. Predict change impacts.**
+[Quick start](#windows-quick-start) · [Demo](#demonstration) · [Algorithms](docs/algorithms.md) · [API](docs/api-documentation.md) · [Test results](docs/testing.md) · [Code0 review](docs/code0-usage.md)
 
-CodeImpact is a local MERN application for mapping software systems and reviewing a proposed change. Select a component to see its direct and indirect callers, shortest impact paths, circular groups, a transparent risk estimate and checks to run before release.
+CodeImpact is a MERN application that maps software dependencies and shows which parts of a system could break when a component changes. Select a database, service or screen to see its direct and indirect callers, shortest impact paths, circular dependencies and suggested regression checks.
+
+In the included Storefront example, changing **Product Database** affects **7 of 17** other components. Two call it directly and five depend on it through other components. The [risk report](docs/screenshots/risk.png) shows how coverage, criticality, depth and cycles contribute to the score.
 
 ![CodeImpact dashboard with data from the browser walkthrough](docs/screenshots/dashboard.png)
 
 ## Problem and objective
 
-Changing an API can break a screen several calls away. Reading the API code alone can miss those callers. The goal is to make the relationships visible, identify the likely regression surface and keep an understandable record of each decision. The project is an independent software developer internship assessment for Frigga Cloud.
+Changing an API can break a screen several calls away. Reading the API code alone can miss those callers. The goal is to make the relationships visible, identify the likely regression surface and keep an understandable record of each decision. This project was built for the Frigga Cloud Software Developer Intern assessment.
 
 ## What you can do
 
@@ -26,8 +28,14 @@ Use a Windows 10 or 11 laptop with [Node.js](https://nodejs.org/en/download) 24 
 
 1. Install Node with npm and add it to PATH. Reopen your terminal. Check `node --version`, `npm --version` and `git --version`.
 2. For local MongoDB, select the option to install it as a Windows service. Open `services.msc` and start the MongoDB service if needed. The default URI is `mongodb://127.0.0.1:27017/codeimpact`. MongoDB creates the database when data is first written. Compass is optional.
-3. Right-click the ZIP, choose **Extract All**, then open the extracted `CodeImpact` folder in VS Code. The correct folder contains the root package.json, package-lock.json, client and server.
-4. Open **Terminal → New Terminal**. Run the following from that root folder.
+3. In PowerShell, go to a folder where you want a fresh checkout and run the commands below. If you downloaded a ZIP, choose **Extract All** and open the folder that contains `package.json`, `package-lock.json`, `client` and `server`. Skip the clone step for an existing checkout.
+
+```powershell
+git clone https://github.com/challajayavardhanreddy/CodeImpact.git
+Set-Location CodeImpact
+```
+
+4. Open that folder in VS Code and choose **Terminal → New Terminal**. Run these commands from the project root.
 
 ```powershell
 npm ci
@@ -77,7 +85,7 @@ node -e "console.log(require('node:crypto').randomBytes(48).toString('hex'))"
 
 [Projects](docs/screenshots/projects.png) · [Analysis selection](docs/screenshots/analysis.png) · [Risk report](docs/screenshots/risk.png) · [Cycle paths](docs/screenshots/cycles.png) · [History](docs/screenshots/history.png)
 
-These are actual Chromium captures from an isolated test account. To regenerate them, install the Playwright browser as described below and run `npm run test:browser -- --screenshots`. That command replaces the demo images.
+These are actual Chromium captures from an isolated test account. To regenerate them, install the Playwright browser as described below and run `npm run test:browser -- --screenshots`. That command replaces the seven demo images. The [Code0 review screenshots](docs/code0-usage.md#review-screenshots) have separate filenames and stay untouched.
 
 ## How the system works
 
@@ -145,6 +153,8 @@ The production build writes `client/dist`. For hosting, serve that folder with a
 | Login loops or CORS error          | Use localhost on both browser-facing URLs. Match CLIENT_ORIGIN exactly. Restart both apps after changing variables.                                                                  |
 | Port in use                        | Stop the conflicting process. If changing PORT, update VITE_API_URL. If changing 5173, update both client/vite.config.js and CLIENT_ORIGIN.                                          |
 | Missing variables or invalid JWT   | Run setup for missing files. For an existing blank secret, generate a new one manually. Confirm the correct .env extension.                                                          |
+| npm reports a missing setup script | Check that `Get-ChildItem` shows `client`, `server` and `scripts` together. Run `npm run` there to confirm `setup` is listed.                                                        |
+| npm update reports EBADENGINE      | Use the npm version bundled with a supported Node release. The setup does not require a separate global npm upgrade.                                                                 |
 | npm fails                          | Check Node and npm versions, internet access and that the terminal is in the root folder. Try npm ci with dev dependencies. On Windows, use npm.cmd if PowerShell restricts npm.ps1. |
 | Blank React page                   | Open the Vite URL, inspect the browser console, check API health and run npm run build to find import errors. Opening index.html from disk will not start the application.           |
 | Graph appears empty                | Add components, reset layout and fit the map. Check Graph and Components refer to the same project. Try fullscreen for a dense map.                                                  |
@@ -153,7 +163,9 @@ The production build writes `client/dist`. For hosting, serve that folder with a
 
 ## Assessment and further work
 
-ChatGPT/Codex assisted with design, implementation, testing and documentation. The [Code0 log](docs/code0-usage.md) records the first review, which covered breadth-first search and edge cases. The published tests reproduce the two scenarios from that local review. Further reviews are planned.
+ChatGPT/Codex assisted with design, implementation, testing and documentation. In [Code0 Activity 1](docs/code0-usage.md), CodeZero flagged a possible error for components with no callers. The [review and example](docs/code0-usage.md#review-and-decision) show why the existing check works. CodeZero added two tests locally, and Codex recreated the cases for this repository. They cover a 250-component chain and two disconnected cycles.
+
+The [verification record](docs/testing.md) covers **69 passing tests**, including **28 graph tests**, plus lint, the production build and a separate Chromium walkthrough.
 
 - [Complete API guide and examples](docs/api-documentation.md)
 - [Testing and observed fixes](docs/testing.md)

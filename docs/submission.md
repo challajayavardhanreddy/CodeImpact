@@ -15,44 +15,51 @@ This is a proposed schedule from receipt of the assessment. Adjust it to the tim
 | Hours 58–66 | Update the AI disclosure, clean up Git changes and practise explaining the main functions without notes.         | Accurate log and clean working tree          |
 | Hours 66–72 | Verify a clean clone, check repository visibility and submit with time to spare.                                 | Working URL and submission receipt           |
 
-## First local commit
+## Work from the published repository
 
-The ZIP has no Git history. Use the following in the extracted root before starting personal work. Review what is staged and keep real data and secrets out. Adjust the commit message if the scope differs.
-
-```powershell
-git init -b main
-git status --short
-git check-ignore server/.env client/.env node_modules/ client/dist/
-git add .
-git diff --cached --stat
-git diff --cached --name-only
-git commit -m "Add ChatGPT-assisted CodeImpact baseline with MERN app and tests"
-```
-
-## Meaningful follow-up commits
-
-Use the [Code0 workflow](code0-usage.md). Work on one real improvement at a time. Review `git diff`, stage the relevant changes with `git add -p` and use `git add path/to/new-file` for new files. Run the appropriate tests before committing. Examples to adapt only if that work actually happens include the following.
-
-- `test: verify normalized names across Unicode variants`
-- `fix: keep the selected caller visible after resizing the graph`
-- `docs: record verified Code0 findings and rejected changes`
-
-Do not split the starter artificially to simulate a longer history. A reviewed suggestion can be rejected with a documented technical reason.
-
-## Publish to GitHub
-
-Sign in to GitHub and create an empty public repository named CodeImpact if public submission is permitted. Leave the initial README, license and .gitignore unchecked. Replace YOUR_USERNAME with your actual GitHub username. Run these commands after completing the project, verifying the log and committing the intended files.
+[CodeImpact on GitHub](https://github.com/challajayavardhanreddy/CodeImpact) already has a `main` branch. The local Git history started from the ZIP differs from the published history. To keep the original folder intact, start in a parent directory and clone into a new folder. Git sets `origin` automatically.
 
 ```powershell
-git status
-git log --oneline
-git branch -M main
-git remote add origin https://github.com/YOUR_USERNAME/CodeImpact.git
+git clone https://github.com/challajayavardhanreddy/CodeImpact.git CodeImpact-review
+Set-Location CodeImpact-review
 git remote -v
-git push -u origin main
+git status
+npm ci
+npm run setup
+npm run test:graph
 ```
 
-If a remote already exists, inspect `git remote -v` before changing it. Use GitHub's sign-in prompt. Never put a token in a remote URL. Open the repository signed out to check public access. If the company requires a private submission instead, follow its access instructions. Clone into another directory and repeat the setup and test commands.
+Confirm that `origin` points to `https://github.com/challajayavardhanreddy/CodeImpact.git`. Open the new folder in VS Code. Keep any unpublished work in the original folder until you have compared the files. Copy over only the intended changes. Avoid copying `.git`, `.env` files or `node_modules`.
+
+## Record a Code0 review
+
+1. Open the [planned reviews](code0-usage.md#planned-reviews). Choose one activity and run its listed tests for a baseline.
+2. Use the Code0 extension in VS Code to ask the listed question. Check its answer against the source and work through the example independently.
+3. Review proposed changes before accepting them. Run the focused tests again. Record the date, actual suggestions, decisions, commands and observed results in [the log](code0-usage.md). A rejected suggestion can be worth documenting if the evidence explains why.
+4. If you keep screenshots, check that they are readable and free of secrets. Save them under `docs/screenshots/` and add relative links in the log.
+5. Check the diff and stage only the relevant changes. For new files, use `git add` with their exact paths. Run the following from the clone.
+
+```powershell
+git status --short
+git diff
+git add -p
+git diff --cached --check
+git diff --cached --stat
+git diff --cached
+```
+
+## Publish a follow-up commit
+
+Choose a message that describes the actual change. For example, the following fits a documentation-only review of circular groups. Use it once the review is complete and the correct files are staged.
+
+```powershell
+git commit -m "docs: record Code0 review of circular dependency groups"
+git push origin main
+git status
+git log --oneline -3
+```
+
+If GitHub returns 403, check which account Git is using for GitHub HTTPS and sign in with an account that has write access. Keep tokens out of remote URLs. If Git reports that the remote has moved ahead, inspect the new commits before integrating your changes. Preserve the existing history.
 
 ## Submission checklist
 
@@ -75,7 +82,7 @@ Dear Frigga Cloud Hiring Team,
 
 Please find my CodeImpact submission for the Software Developer Intern assessment. The application maps dependencies, traces affected callers and explains change risk through saved reports.
 
-[Insert verified GitHub repository URL]
+[CodeImpact repository](https://github.com/challajayavardhanreddy/CodeImpact)
 
 The README includes setup and demonstration steps. The documentation covers the algorithms, test results, limitations and AI-assisted development record.
 

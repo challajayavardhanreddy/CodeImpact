@@ -2,34 +2,56 @@
 
 ## Activity 1 — Review reverse BFS and test graph limits
 
-**17 December 2026 · Completed**
+**Completed on 17 December 2026.** The review led to two new tests. The graph algorithm stayed unchanged.
 
-**Goal**  
+[Review screenshots](#review-screenshots) · [Test results](#verification) · [Planned reviews](#planned-reviews)
+
+**Goal**
+
 Check how CodeImpact finds callers when a component changes. The review focused on shortest paths, duplicate visits, invalid selections and disconnected groups.
 
-**Files reviewed**  
+**Files reviewed**
+
 [graph.js](../server/src/algorithms/graph.js) and [graph.test.js](../server/tests/graph.test.js).
 
-**Review and decision**
+### Review screenshots
 
-CodeZero flagged `reverse.has(selected)` as a possible bug. It predicted that a valid component with no callers would trigger an “Unknown component” error.
+The prompt asked CodeZero to review the implementation before making changes. The five original files below come from that exchange. The follow-up work and test results are recorded separately below.
 
-The check is correct. The `adjacency` function creates an empty list for every component before adding edges. For A → B, the reverse map contains both `A: []` and `B: ['A']`. A has no callers, but its key exists. The existing test named `handles no callers` checks this exact example. The review also found existing tests for an empty graph and a single component.
+| Capture                                                 | Contents                                                                                     |
+| ------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| [Prompt](screenshots/code0-activity1-prompt.png)        | Eight review questions about reverse traversal, paths, cycles, complexity and test coverage. |
+| [Response 1](screenshots/code0-activity1-response1.png) | CodeZero predicts that a valid component with no callers will throw an error.                |
+| [Response 2](screenshots/code0-activity1-response2.png) | Suggested edge cases, path storage concerns and a replacement membership check.              |
+| [Response 3](screenshots/code0-activity1-response3.png) | The supplied file is a 2 × 6 pixel fragment with no readable text.                           |
+| [Response 4](screenshots/code0-activity1-response4.png) | Summary of the proposed changes and tests.                                                   |
 
-The proposed replacement using `components.some(...)` was declined. The existing map already answers the membership question. Path storage was left unchanged because reports need one complete shortest path for each affected component.
+### Review and decision
 
-**Follow-up request to CodeZero**
+CodeZero predicted that [`reverse.has(selected)`](https://github.com/challajayavardhanreddy/CodeImpact/blob/5feee39e55df7d5f0c63acbc33a7c2fbb4622695/server/src/algorithms/graph.js#L81-L83) would reject a valid component with no callers. The [adjacency builder](https://github.com/challajayavardhanreddy/CodeImpact/blob/5feee39e55df7d5f0c63acbc33a7c2fbb4622695/server/src/algorithms/graph.js#L4-L16) creates a key and an empty list for **every** component before adding edges. An empty list is a valid entry.
+
+For A → B, A calls B. The reverse map contains `A: []` and `B: ['A']`. Running this example gave the following results.
+
+| Selected component       | Observed result                                        |
+| ------------------------ | ------------------------------------------------------ |
+| A                        | No callers are affected. B remains unaffected.         |
+| B                        | A is affected at distance 1. The impact path is B → A. |
+| X, absent from the graph | The function throws `Unknown component`.               |
+
+The existing [no-callers test](https://github.com/challajayavardhanreddy/CodeImpact/blob/5feee39e55df7d5f0c63acbc33a7c2fbb4622695/server/tests/graph.test.js#L24) covers the first row. The suite also covers [empty graphs, missing selections and singletons](https://github.com/challajayavardhanreddy/CodeImpact/blob/5feee39e55df7d5f0c63acbc33a7c2fbb4622695/server/tests/graph.test.js#L48-L51). The proposed `components.some(...)` scan would repeat the membership check, so the original check stayed in place. Reports still include a complete shortest path for each affected component.
+
+### Follow-up request to CodeZero
 
 Add two focused Vitest cases in `server/tests/graph.test.js`. Preserve the existing tests and leave the production algorithms unchanged.
 
-| Test added                                            | Expected behavior                                                                                                                                                                                          | Result |
-| ----------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
-| `handles deep dependency chain of 250 components`     | Changing the component at the end of the chain reaches 249 callers. The maximum distance is 249 hops, coverage is 100%, shortest paths follow the chain and the depth contribution is capped at 20 points. | Passed |
-| `detects two disconnected circular dependency groups` | A ↔ B and C ↔ D form two groups. Changing A affects only B. Changing C affects only D.                                                                                                                     | Passed |
+| Test added                                                                                                                                                                                       | Expected behavior                                                                                                                                                                                          | Result |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| [`handles deep dependency chain of 250 components`](https://github.com/challajayavardhanreddy/CodeImpact/blob/5feee39e55df7d5f0c63acbc33a7c2fbb4622695/server/tests/graph.test.js#L103-L130)     | Changing the component at the end of the chain reaches 249 callers. The maximum distance is 249 hops, coverage is 100%, shortest paths follow the chain and the depth contribution is capped at 20 points. | Passed |
+| [`detects two disconnected circular dependency groups`](https://github.com/challajayavardhanreddy/CodeImpact/blob/5feee39e55df7d5f0c63acbc33a7c2fbb4622695/server/tests/graph.test.js#L132-L143) | A ↔ B and C ↔ D form two groups. Changing A affects only B. Changing C affects only D.                                                                                                                     | Passed |
 
-**Verification**
+### Verification
 
-The local graph test run reported 28 passing tests, including both additions. The original suite had 26 tests. Both case names match the local test run.
+The original suite had 26 graph tests. Both the local run and a separate run of the published suite passed all 28, including the two additions. Run this command from the repository root after installing dependencies.
 
 ```text
 npm run test:graph
@@ -37,17 +59,25 @@ Test Files  1 passed (1)
      Tests  28 passed (28)
 ```
 
-The 250-component case checks behavior at the configured project limit. The test duration alone cannot establish complexity. Building the adjacency lists and traversing the graph take O(V + E) time. Constructing all paths adds work proportional to their total length, which can grow quadratically on a long chain.
+The 250-component case checks behavior at the [configured project limit](../shared/domain.js). The runtime of one test cannot establish complexity. Building the adjacency lists and traversing the graph take O(V + E) time. Constructing all paths adds work proportional to their total length, which can grow quadratically on a long chain.
 
-**Tool contributions**
+See the [full verification record](testing.md) for the server, client and browser checks.
 
-CodeZero reviewed the graph logic and added two tests in the local project. The developer’s local Vitest output confirmed both passed. ChatGPT/Codex assisted with the baseline, review checks and documentation. For this publication, Codex wrote equivalent tests from the reported cases and expected results. The original local commit history and CodeZero screenshots remain on the developer’s machine.
+### Tool contributions and commits
+
+CodeZero reviewed the graph implementation and added the two tests in the local project. ChatGPT/Codex assisted with the original application, the independent check, the follow-up request and this log. Codex recreated equivalent tests for GitHub from the reported scenarios and expected results. The original laptop commits remain separate from the GitHub history.
+
+- [Published application and equivalent tests · 5feee39](https://github.com/challajayavardhanreddy/CodeImpact/commit/5feee39e55df7d5f0c63acbc33a7c2fbb4622695)
+- [Original Activity 1 screenshots · 5419fa8](https://github.com/challajayavardhanreddy/CodeImpact/commit/5419fa8321cd3041b7d7f0b3308356ebc20fe977)
 
 ---
 
-The following activities are planned. Their evidence fields remain blank until each review is carried out.
+## Planned reviews
 
-## Activity 2 — Circular groups
+Activities 2–5 are proposed reviews. Their results and evidence fields are blank until each activity is carried out. See the [commit and verification steps](submission.md#record-a-code0-review) for the workflow.
+
+<details>
+<summary>Activity 2 — Circular groups</summary>
 
 **Objective.** Check that group detection and the displayed example are both valid.
 
@@ -74,7 +104,10 @@ The following activities are planned. Their evidence fields remain blank until e
 | Commit reference, if any             |            |
 | Optional screenshot link             |            |
 
-## Activity 3 — MongoDB isolation and input validation
+</details>
+
+<details>
+<summary>Activity 3 — MongoDB isolation and input validation</summary>
 
 **Objective.** Review the server trust boundary for a new dependency.
 
@@ -101,7 +134,10 @@ The following activities are planned. Their evidence fields remain blank until e
 | Commit reference, if any             |            |
 | Optional screenshot link             |            |
 
-## Activity 4 — React Flow and Dagre
+</details>
+
+<details>
+<summary>Activity 4 — React Flow and Dagre</summary>
 
 **Objective.** Improve graph readability or accessibility using a reproducible observation.
 
@@ -128,7 +164,10 @@ The following activities are planned. Their evidence fields remain blank until e
 | Commit reference, if any             |            |
 | Optional screenshot link             |            |
 
-## Activity 5 — Additional edge-case tests
+</details>
+
+<details>
+<summary>Activity 5 — Additional edge-case tests</summary>
 
 **Objective.** Develop and independently check a meaningful test beyond the current suite.
 
@@ -154,3 +193,5 @@ The following activities are planned. Their evidence fields remain blank until e
 | Final outcome                        |            |
 | Commit reference, if any             |            |
 | Optional screenshot link             |            |
+
+</details>

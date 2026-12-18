@@ -1,12 +1,14 @@
 # Code0 development log
 
-[Reverse BFS](#review-screenshots) · [Circular groups](#activity-2) · [Planned reviews](#planned-reviews)
+Three reviews led to seven new tests. The development record distinguishes the developer’s local CodeZero sessions from the independent checks and the tests recreated for publication.
+
+[Reverse BFS](#review-screenshots) · [Circular groups](#activity-2) · [Project ownership](#activity-3)
 
 ## Activity 1 — Review reverse BFS and test graph limits
 
 **Completed on 17 December 2026.** The review led to two new tests. The graph algorithm stayed unchanged.
 
-[Review screenshots](#review-screenshots) · [Test results](#verification) · [Planned reviews](#planned-reviews)
+[Review screenshots](#review-screenshots) · [Test results](#verification)
 
 **Goal**
 
@@ -110,102 +112,55 @@ The self-loop test exercises the algorithm directly. The [dependency route](../s
 
 The developer ran `npm run test:graph` locally. **All 31 graph tests passed** in one file. Vitest reported 28 ms of test time and 202 ms total. CodeZero reported a MongoDB download checksum mismatch in the separate API and collection tests.
 
-The [independent verification run](testing.md) used a local MongoDB 7.0.24 executable. All 72 tests passed, including the 28 API and collection tests. Lint, the production build and the Chromium walkthrough also passed.
+The [independent verification run](testing.md) for Activity 2 used a local MongoDB 7.0.24 executable. At that stage, all 72 tests passed, including the 28 API and collection tests. Lint, the production build and the Chromium walkthrough also passed.
 
 [Commit 5e44ae3](https://github.com/challajayavardhanreddy/CodeImpact/commit/5e44ae3ceafe8036edf157d6bde6341618d0bbc8) preserves the original test file from the local CodeZero session. ChatGPT/Codex checked the diff, tested the proposed algorithm change in isolation and prepared this record.
 
 ---
 
-## Planned reviews
+## Activity 3
 
-Activities 3–5 are proposed reviews. Their results and evidence fields are blank until each activity is carried out. See the [commit and verification steps](submission.md#record-a-code0-review) for the workflow.
+**Project ownership and dependency creation · 18 December 2026**
 
-<details>
-<summary>Activity 3 — MongoDB isolation and input validation</summary>
+### Ownership check
 
-**Objective.** Review the server trust boundary for a new dependency.
+Can Bob add a dependency to Alice’s project if he knows both component IDs? CodeZero identified a missing integration test and predicted HTTP 400. The [workspace router](../server/src/routes/workspace.js) first calls [findProject](../server/src/services/projects.js) with the signed-in user’s ID and the project ID. If there is no matching project for that owner, the [error handler](../server/src/middleware/errors.js) returns HTTP 404 before the handler checks the components.
 
-**Files.** `server/src/models/index.js`, `server/src/validators/input.js`, `server/src/routes/workspace.js`, `server/tests/api.test.js`
+The first proposed test also used `create()`, which sends the request as Alice. The follow-up asked CodeZero to use Bob’s authenticated session for the rejection check and to keep the production code unchanged.
 
-**Prompt to give Code0**
+### Independent check
 
-> Trace POST /api/projects/:id/dependencies and the JSON import route. Show where user ownership, matching project IDs, normalized names and duplicate edges are enforced. Review the single-process queue and identify one realistic consistency gap or missing regression test. Keep MongoDB Community standalone support.
+ChatGPT/Codex used two authenticated Supertest agents and an isolated MongoDB instance. It compared Alice’s graph before and after the denied request and counted the stored dependencies.
 
-**Review focus.** Server-derived owner, strict input shape, unique compound indexes, cleanup and simultaneous requests.
+| Request                                                  | Observed response | Database result                                                                                    |
+| -------------------------------------------------------- | ----------------- | -------------------------------------------------------------------------------------------------- |
+| Bob submits Alice’s two component IDs to Alice’s project | 404               | Alice’s graph is unchanged. The project still has zero dependencies.                               |
+| Bob submits the same request to a nonexistent project    | 404               | No dependency is stored.                                                                           |
+| Bob submits Alice’s component IDs to Bob’s own project   | 400               | The project exists for Bob, but the components belong to another project. No dependency is stored. |
+| Alice submits the original request to her own project    | 201               | Exactly one matching dependency is stored.                                                         |
 
-**Independent check.** Use two separate local demo users. Verify the second sees no projects. Use the isolated tests to try an endpoint from another project and a duplicate pair. Inspect the returned status and confirm the edge count did not increase.
+### Two tests recreated for GitHub
 
-**Tests.** `npm test -w server`
+CodeZero added two integration tests in the developer’s Windows checkout. **Codex recreated both tests from the Activity 3 screenshots** for [commit eb09133](https://github.com/challajayavardhanreddy/CodeImpact/commit/eb09133704117e9bb08e0427425533106ab14073). The published cases use fresh authenticated sessions and the [isolated test database](../server/tests/database.js). All 27 earlier API tests and the production code stayed unchanged.
 
-| Record after using Code0             | Your notes |
-| ------------------------------------ | ---------- |
-| Date and task actually performed     |            |
-| Actual suggestions or response       |            |
-| Accepted changes and reasons         |            |
-| Rejected suggestions and reasons     |            |
-| Commands, observed results and fixes |            |
-| Final outcome                        |            |
-| Commit reference, if any             |            |
-| Optional screenshot link             |            |
+- [Cross-user dependency creation](https://github.com/challajayavardhanreddy/CodeImpact/blob/eb09133704117e9bb08e0427425533106ab14073/server/tests/api.test.js#L189-L212) checks that Bob receives 404 and no dependency is stored. Alice’s graph still matches its original snapshot. Alice then submits the same request, receives 201 and owns the one stored edge between Portal and Billing.
+- [Missing project](https://github.com/challajayavardhanreddy/CodeImpact/blob/eb09133704117e9bb08e0427425533106ab14073/server/tests/api.test.js#L214-L224) submits a valid request to a well-formed project ID with no matching project. The test expects 404 and checks that the dependency count stays unchanged.
 
-</details>
+### Activity 3 screenshots
 
-<details>
-<summary>Activity 4 — React Flow and Dagre</summary>
+These screenshots show the original suggestions, including the incorrect 400 prediction. The follow-up corrects the expected status and the user session.
 
-**Objective.** Improve graph readability or accessibility using a reproducible observation.
+| Stage                         | Original captures                                                                                                                                                                         |
+| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Request                       | [Review prompt](screenshots/code0-activity3-prompt.png)                                                                                                                                   |
+| Initial analysis              | [Request path](screenshots/code0-activity3-response1.png) · [Predicted outcome](screenshots/code0-activity3-response2.png) · [Recommendations](screenshots/code0-activity3-response3.png) |
+| Further review                | [Ownership](screenshots/code0-activity3-response4.png) · [Validation](screenshots/code0-activity3-response5.png) · [Coverage gap](screenshots/code0-activity3-response6.png)              |
+| First test proposals          | [Cross-user request](screenshots/code0-activity3-response7.png) · [Missing project](screenshots/code0-activity3-response8.png)                                                            |
+| Correction and implementation | [Follow-up prompt](screenshots/code0-activity3-followup.png) · [CodeZero summary and initial setup error](screenshots/code0-activity3-followup-response.png)                              |
+| Windows rerun                 | [All 61 backend tests passed](screenshots/code0-activity3-result.png)                                                                                                                     |
 
-**Files.** `client/src/components/MapView.jsx`, `client/src/style.css`, `scripts/browser.js`
+### Verification on Windows and Linux
 
-**Prompt to give Code0**
+The first Windows run passed the 31 graph tests. A MongoDB download checksum mismatch and a cache lock error blocked database startup. The collection test failed during setup and all 29 API tests were skipped. The later Windows screenshot shows **61 of 61 backend tests passed** across three files.
 
-> Inspect the return handles, layout reset, node selection and impact highlighting. Use the Dispatch network fixture to reason about two reciprocal edges. Identify a specific small-screen or keyboard usability issue. Explain a minimal fix, a test for it and what should remain unchanged.
-
-**Review focus.** Node identities, viewport behavior after changing direction, keyboard focus, return arrows and report colors.
-
-**Independent check.** Load the cycle sample, use Find component, switch orientation, drag a node, fit the screen and exit fullscreen with Escape. Compare both directions of Rate Engine and Zone Lookup before and after any change.
-
-**Tests.** `npm test -w client` and `npm run test:browser`
-
-| Record after using Code0             | Your notes |
-| ------------------------------------ | ---------- |
-| Date and task actually performed     |            |
-| Actual suggestions or response       |            |
-| Accepted changes and reasons         |            |
-| Rejected suggestions and reasons     |            |
-| Commands, observed results and fixes |            |
-| Final outcome                        |            |
-| Commit reference, if any             |            |
-| Optional screenshot link             |            |
-
-</details>
-
-<details>
-<summary>Activity 5 — Additional edge-case tests</summary>
-
-**Objective.** Develop and independently check a meaningful test beyond the current suite.
-
-**Files.** `server/src/algorithms/risk.js`, `server/tests/graph.test.js`, `server/tests/api.test.js`, `client/src/tests/scan.test.js`
-
-**Prompt to give Code0**
-
-> Read the existing tests first. Suggest one new, non-duplicated test for a fractional risk boundary, normalized Unicode component names or unresolved JS re-exports. Give the input, the hand-computed expected result and a focused Vitest test. Explain what defect this test would catch.
-
-**Review focus.** An input that adds coverage, a separate expected-value calculation and no use of live data.
-
-**Independent check.** Derive the expected result before running the suggested test. Run it alone, then the full suite. If practical, temporarily introduce the suspected bug locally to see the test fail, then restore the correct code and rerun.
-
-**Tests.** `npm test` and `npm run lint`
-
-| Record after using Code0             | Your notes |
-| ------------------------------------ | ---------- |
-| Date and task actually performed     |            |
-| Actual suggestions or response       |            |
-| Accepted changes and reasons         |            |
-| Rejected suggestions and reasons     |            |
-| Commands, observed results and fixes |            |
-| Final outcome                        |            |
-| Commit reference, if any             |            |
-| Optional screenshot link             |            |
-
-</details>
+On Linux, Codex ran the two recreated tests on their own, then ran the backend with one test file at a time. Both checks passed. The [full verification run](testing.md) passed all **74 tests** with normal file parallelism, plus lint, the production build and a separate Chromium walkthrough.

@@ -1,6 +1,6 @@
 # CodeImpact
 
-[Quick start](#windows-quick-start) · [Demo](#demonstration) · [Algorithms](docs/algorithms.md) · [API](docs/api-documentation.md) · [Test results](docs/testing.md) · [Code0 review](docs/code0-usage.md)
+[Quick start](#windows-quick-start) · [Demo](#demonstration) · [Algorithms](docs/algorithms.md) · [API](docs/api-documentation.md) · [Test results](docs/testing.md) · [Code0 reviews](docs/code0-usage.md)
 
 CodeImpact is a MERN application that maps software dependencies and shows which parts of a system could break when a component changes. Select a database, service or screen to see its direct and indirect callers, shortest impact paths, circular dependencies and suggested regression checks.
 
@@ -158,7 +158,7 @@ The production build writes `client/dist`. For hosting, serve that folder with a
 | npm fails                          | Check Node and npm versions, internet access and that the terminal is in the root folder. Try npm ci with dev dependencies. On Windows, use npm.cmd if PowerShell restricts npm.ps1. |
 | Blank React page                   | Open the Vite URL, inspect the browser console, check API health and run npm run build to find import errors. Opening index.html from disk will not start the application.           |
 | Graph appears empty                | Add components, reset layout and fit the map. Check Graph and Components refer to the same project. Try fullscreen for a dense map.                                                  |
-| First test cannot download MongoDB | Point MONGOMS_SYSTEM_BINARY to a local mongod executable. Run npm run test:graph for a database-free check.                                                                          |
+| First test cannot download MongoDB | See the [MongoDB test setup](docs/testing.md#mongodb-test-setup) for a local executable and a serial retry. Use `npm run test:graph` for a database-free check.                      |
 | Browser download unavailable       | Set CHROMIUM_PATH to an installed compatible Chromium executable. The browser test is separate from npm test.                                                                        |
 
 ## Assessment and further work
@@ -167,7 +167,9 @@ ChatGPT/Codex assisted with design, implementation, testing and documentation. I
 
 In [Code0 Activity 2](docs/code0-usage.md#activity-2), a proposed change to Tarjan’s algorithm missed a circular group in 48 of 120 node orderings. The original check stayed in place. CodeZero added three regression tests covering an already completed group, a self-loop and the removal of an edge that breaks a cycle.
 
-The [verification record](docs/testing.md) covers **72 passing tests**, including **31 graph tests**, plus lint, the production build and a separate Chromium walkthrough.
+[Code0 Activity 3](docs/code0-usage.md#activity-3) checked whether one user can create a dependency in another user’s project. The API rejects the request with 404 before validating the components. Codex recreated both integration tests from the developer’s CodeZero screenshots. The tests verify that denied requests leave the database unchanged and the owner can still create the dependency.
+
+The [verification record](docs/testing.md) covers **74 passing tests** across 31 graph tests, 29 API tests, one collection replay and 13 client tests. Lint, the production build and a separate Chromium walkthrough also passed.
 
 - [Complete API guide and examples](docs/api-documentation.md)
 - [Testing and observed fixes](docs/testing.md)

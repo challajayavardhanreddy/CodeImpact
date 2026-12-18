@@ -1,6 +1,6 @@
 # Verification record
 
-On 18 December 2026, all **72 tests** passed in Linux with Node 24.24.0, npm 11.21.3 and MongoDB 7.0.24. ESLint, the production build and the separate Chromium 158.0.8127.0 walkthrough also passed. The installation, setup, development server, archive and audit checks below come from the 17 December baseline.
+On 18 December 2026, all **74 tests** passed in Linux with Node 24.24.0, npm 11.21.3 and MongoDB 7.0.24. ESLint, the production build and the separate Chromium 158.0.8127.0 walkthrough also passed. The installation, setup, development server, archive and audit checks below come from the 17 December baseline.
 
 ## Observed results
 
@@ -10,24 +10,24 @@ On 18 December 2026, all **72 tests** passed in Linux with Node 24.24.0, npm 11.
 | `npm run setup` twice                 | Create missing files, then leave them untouched           | Both files created on first run, both kept on second run.                                                                                                                |
 | `npm run dev` from a clean extraction | Vite on localhost:5173 and the API on localhost:4000      | Both responded. A disposable MongoDB instance with an isolated data directory was used.                                                                                  |
 | `npm run test:graph`                  | Run the graph suite without a database                    | **31 passed**, including [two Activity 1 cases](code0-usage.md#follow-up-request-to-codezero) and [three Activity 2 cases](code0-usage.md#tests-added-after-the-review). |
-| `npm test`                            | Graph, REST, collection replay, UI and scanner cases pass | **72 passed** across five files. The 59 server tests include all 31 graph tests. The other 13 are client tests.                                                          |
+| `npm test`                            | Graph, REST, collection replay, UI and scanner cases pass | **74 passed** across five files. The server ran 31 graph tests, 29 API tests and one collection replay. The client ran 13 tests.                                         |
 | `npm run lint`                        | No errors or warnings from ESLint                         | Passed.                                                                                                                                                                  |
 | `npm run build`                       | Vite writes client/dist                                   | Passed, including graph, chart and scanner bundles.                                                                                                                      |
 | `npm run test:browser`                | Register through sign-out with a real browser, API and DB | Passed on desktop Chromium and selected mobile-width screens. No uncaught page errors in the walkthrough.                                                                |
 | `npm audit`                           | Check the resolved dependency tree                        | Reported zero known vulnerabilities at the time of the run. This is a point-in-time package scan.                                                                        |
 | Archive checks                        | Clean extraction and intact project files                 | Source, templates, tests, lockfile, screenshots and documentation included. Generated dependencies, build outputs, .env files and Git history excluded.                  |
 
-The [local graph run](screenshots/code0-activity2-result.png) passed without a database. CodeZero reported a MongoDB download checksum mismatch on the developer’s machine during the API and collection suites. The separate Linux run used `MONGOMS_SYSTEM_BINARY` to start an installed MongoDB executable with temporary data. Both database suites passed. This run reused the clean installation with the same lockfile because the offline npm cache was incomplete.
+The [Windows rerun](screenshots/code0-activity3-result.png) shows 61 passing backend tests after an earlier MongoDB setup failure. The independent Linux run used the [two API tests recreated from the Activity 3 screenshots](code0-usage.md#two-tests-recreated-for-github). Both passed in isolation. All 61 backend tests passed with serial execution and again in the full suite. This run reused the clean installation with the same lockfile because the offline npm cache was incomplete.
 
 ## What the tests verify
 
-| Suite                                                       | Cases | Expected behavior and observed outcome                                                                                                                                                                                                                                                                                                                                  |
-| ----------------------------------------------------------- | ----: | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [server/tests/graph.test.js](../server/tests/graph.test.js) |    31 | Checks caller direction, shortest paths, duplicates, disconnected nodes, cycles, depth limits, risk scores and thresholds. All 64 three-node graphs without self-loops matched independent reachability. The new cases cover completed groups, a self-loop and removal of a return edge. The assessment example returned five of six callers and 83.33%.                |
-| server/tests/api.test.js                                    |    27 | Supertest exercised the Express app and real isolated MongoDB. Registration, hashing, cookies, login, logout, rejection of bad input, unauthorized access, tampered cookies, origin and header checks, project and component CRUD, duplicate and invalid links, cross-user isolation, import limits, report persistence, dashboard counts, deletion and cleanup passed. |
-| server/tests/collection.test.js                             |     1 | Replayed the 30 Postman request definitions in order using Supertest, with a new user and cookie jar. Compared status expectations and substituted returned IDs. All 30 matched. This did not execute the Postman desktop application or its script runtime.                                                                                                            |
-| client/src/tests/workspace.test.jsx                         |     9 | React Testing Library checked email and password validation, empty dashboard counts, a retryable error, project creation, component entry, link direction, an analysis request and rendered report output. Mocked HTTP and graph canvas here. All passed.                                                                                                               |
-| client/src/tests/scan.test.js                               |     4 | Static imports, JSX, re-exports, require, index files, deduplication, unresolved and dynamic imports, syntax errors and name conflicts behaved as expected.                                                                                                                                                                                                             |
+| Suite                                                       | Cases | Expected behavior and observed outcome                                                                                                                                                                                                                                                                                                                   |
+| ----------------------------------------------------------- | ----: | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [server/tests/graph.test.js](../server/tests/graph.test.js) |    31 | Checks caller direction, shortest paths, duplicates, disconnected nodes, cycles, depth limits, risk scores and thresholds. All 64 three-node graphs without self-loops matched independent reachability. The new cases cover completed groups, a self-loop and removal of a return edge. The assessment example returned five of six callers and 83.33%. |
+| [server/tests/api.test.js](../server/tests/api.test.js)     |    29 | Supertest exercised the API with isolated MongoDB. Coverage includes authentication, ownership, CRUD, input validation, imports, saved reports and cleanup. The two recreated tests verify that cross-user and missing-project requests fail without writing a dependency. The owner can still create the same edge.                                     |
+| server/tests/collection.test.js                             |     1 | Replayed the 30 Postman request definitions in order using Supertest, with a new user and cookie jar. Compared status expectations and substituted returned IDs. All 30 matched. This did not execute the Postman desktop application or its script runtime.                                                                                             |
+| client/src/tests/workspace.test.jsx                         |     9 | React Testing Library checked email and password validation, empty dashboard counts, a retryable error, project creation, component entry, link direction, an analysis request and rendered report output. Mocked HTTP and graph canvas here. All passed.                                                                                                |
+| client/src/tests/scan.test.js                               |     4 | Static imports, JSX, re-exports, require, index files, deduplication, unresolved and dynamic imports, syntax errors and name conflicts behaved as expected.                                                                                                                                                                                              |
 
 ## Browser journey
 
@@ -57,12 +57,22 @@ npx playwright install chromium
 npm run test:browser
 ```
 
-If binary downloads are unavailable, set the following optional variables to actual installed executables. Replace the paths with ones present on your machine. Each test database still uses a fresh data directory.
+### MongoDB test setup
+
+The API and collection suites start their own MongoDB processes with temporary data. They do not use the application database. If the MongoDB download fails its checksum check, keep verification enabled. Set the path to a trusted local `mongod.exe` in PowerShell and run the backend files one at a time. Adjust the example path to match the installation.
 
 ```powershell
 $env:MONGOMS_SYSTEM_BINARY = "C:\Program Files\MongoDB\Server\7.0\bin\mongod.exe"
+$env:MONGOMS_MD5_CHECK = "true"
+npm test -w server -- --no-file-parallelism
+```
+
+To run just the two recreated Activity 3 tests, use `npm test -w server -- api.test.js -t "dependency creation permissions"`. The other API tests will appear as skipped because the command selects only these two cases.
+
+If Playwright cannot download Chromium, set `CHROMIUM_PATH` to a compatible installed browser before running the separate walkthrough.
+
+```powershell
 $env:CHROMIUM_PATH = "C:\Program Files\Google\Chrome\Application\chrome.exe"
-npm test
 npm run test:browser
 ```
 
@@ -80,6 +90,6 @@ npm run test:browser
 
 ## Limits of this evidence
 
-The standard Playwright download endpoint was unavailable here. The browser tests ran with an alternate local Chromium executable supplied through CHROMIUM_PATH. The verified MongoDB executable was supplied through MONGOMS_SYSTEM_BINARY. The automatic first-run binary downloads on Windows were not exercised. npm warned that the ESLint 9 line is deprecated. The installed lint set passed. Recheck plugin compatibility when upgrading it.
+The standard Playwright download endpoint was unavailable here. The browser tests ran with an alternate local Chromium executable supplied through CHROMIUM_PATH. The verified MongoDB executable was supplied through MONGOMS_SYSTEM_BINARY. The Windows rerun confirms the backend result. The screenshot does not identify which MongoDB executable was used. npm warned that the ESLint 9 line is deprecated. The installed lint set passed. Recheck plugin compatibility when upgrading it.
 
-Windows 10/11, Atlas, real HTTPS deployment, multi-process concurrency, load testing, screen-reader certification, other browser engines, the operating-system print dialog and manual Postman UI execution remain unverified. The browser check generated PDF data and did not inspect every printed page. The test script does not submit the project to the employer.
+A full Windows installation and browser walkthrough, Atlas, real HTTPS deployment, multi-process concurrency, load testing, screen-reader certification, other browser engines, the operating-system print dialog and manual Postman UI execution remain unverified. The browser check generated PDF data and did not inspect every printed page. The test script does not submit the project to the employer.

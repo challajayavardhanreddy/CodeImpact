@@ -1,5 +1,7 @@
 # Code0 development log
 
+[Reverse BFS](#review-screenshots) · [Circular groups](#activity-2) · [Planned reviews](#planned-reviews)
+
 ## Activity 1 — Review reverse BFS and test graph limits
 
 **Completed on 17 December 2026.** The review led to two new tests. The graph algorithm stayed unchanged.
@@ -51,7 +53,7 @@ Add two focused Vitest cases in `server/tests/graph.test.js`. Preserve the exist
 
 ### Verification
 
-The original suite had 26 graph tests. Both the local run and a separate run of the published suite passed all 28, including the two additions. Run this command from the repository root after installing dependencies.
+The original suite had 26 graph tests. At the end of Activity 1, both the local run and an independent run passed all 28. [Activity 2](#activity-2) later raised the total to 31.
 
 ```text
 npm run test:graph
@@ -72,39 +74,51 @@ CodeZero reviewed the graph implementation and added the two tests in the local 
 
 ---
 
+## Activity 2
+
+**Circular groups and self-loops · Completed on 18 December 2026**
+
+CodeZero added [three regression tests](https://github.com/challajayavardhanreddy/CodeImpact/blob/5e44ae3ceafe8036edf157d6bde6341618d0bbc8/server/tests/graph.test.js#L145-L171). All 28 earlier tests stayed intact. The review led to no changes in the production code.
+
+### Why the two groups stay separate
+
+The review covered [Tarjan’s algorithm](../server/src/algorithms/graph.js), [graph tests](../server/tests/graph.test.js) and the [example loop shown in the graph](../client/src/components/MapView.jsx). In a strongly connected component (SCC), every member can reach every other member. In this example, A, B and C can reach one another, as can D and E. The one-way edge C → D gives the first group a route to the second. There is no route back.
+
+CodeZero suggested replacing `else if (active.has(w))` with an unconditional `else`. The review retained the check. Once D and E have been assigned to a completed group, using D’s index to update C can cause the algorithm to miss the group containing C.
+
+ChatGPT/Codex compared both versions on all 120 orders of the five nodes with the same edges, `AB BA AC CA CD DE ED`. The existing code returned the correct groups and valid example loops in all 120 runs. The proposed change failed 48 runs. In a separate copy with that change, the new test starting with D and E caught the error. It found only {D, E} when it expected two groups.
+
+### Tests added after the review
+
+| Case                                                                                                                                                                  | Input                                      | Expected and observed result                     |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ | ------------------------------------------------ |
+| [Previously completed group](https://github.com/challajayavardhanreddy/CodeImpact/blob/5e44ae3ceafe8036edf157d6bde6341618d0bbc8/server/tests/graph.test.js#L145-L151) | Visit D and E before A, B and C            | The algorithm reports both {A, B, C} and {D, E}. |
+| [Self-loop](https://github.com/challajayavardhanreddy/CodeImpact/blob/5e44ae3ceafe8036edf157d6bde6341618d0bbc8/server/tests/graph.test.js#L153-L158)                  | A → A, encoded as `AA`                     | One group contains A. Its closed path is A → A.  |
+| [Remove a return edge](https://github.com/challajayavardhanreddy/CodeImpact/blob/5e44ae3ceafe8036edf157d6bde6341618d0bbc8/server/tests/graph.test.js#L160-L171)       | Remove E → D while keeping C → D and D → E | Only {A, B, C} remains circular.                 |
+
+The self-loop test exercises the algorithm directly. The [dependency route](../server/src/routes/workspace.js) and [import validator](../server/src/validators/input.js) still reject self-dependencies.
+
+### Activity 2 screenshots
+
+| Stage              | Original captures                                                                                                                                                                                                                      |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Initial review     | [Prompt](screenshots/code0-activity2-prompt.png) · [Findings](screenshots/code0-activity2-response1.png) · [Proposed change](screenshots/code0-activity2-response2.png) · [Suggested tests](screenshots/code0-activity2-response3.png) |
+| Follow-up          | [Request for tests only](screenshots/code0-activity2-prompt2.png) · [CodeZero’s summary](screenshots/code0-activity2-prompt2-response.png)                                                                                             |
+| Local verification | [Vitest output for all 31 graph tests](screenshots/code0-activity2-result.png)                                                                                                                                                         |
+
+### Results and commit
+
+The developer ran `npm run test:graph` locally. **All 31 graph tests passed** in one file. Vitest reported 28 ms of test time and 202 ms total. CodeZero reported a MongoDB download checksum mismatch in the separate API and collection tests.
+
+The [independent verification run](testing.md) used a local MongoDB 7.0.24 executable. All 72 tests passed, including the 28 API and collection tests. Lint, the production build and the Chromium walkthrough also passed.
+
+[Commit 5e44ae3](https://github.com/challajayavardhanreddy/CodeImpact/commit/5e44ae3ceafe8036edf157d6bde6341618d0bbc8) preserves the original test file from the local CodeZero session. ChatGPT/Codex checked the diff, tested the proposed algorithm change in isolation and prepared this record.
+
+---
+
 ## Planned reviews
 
-Activities 2–5 are proposed reviews. Their results and evidence fields are blank until each activity is carried out. See the [commit and verification steps](submission.md#record-a-code0-review) for the workflow.
-
-<details>
-<summary>Activity 2 — Circular groups</summary>
-
-**Objective.** Check that group detection and the displayed example are both valid.
-
-**Files.** `server/src/algorithms/graph.js`, `client/src/components/MapView.jsx`, `server/tests/graph.test.js`
-
-**Prompt to give Code0**
-
-> Review findCycles and cycleExample using A → B → A, A → C → A and C → D → E → D. Check the low-link updates, the stack membership rule and whether the example ever invents an edge. Propose one test for a failure mode that the current tests miss.
-
-**Review focus.** The difference between a strongly connected group and one actual cycle. Check that the one-way bridge keeps the groups separate.
-
-**Independent check.** Draw the groups {A, B, C} and {D, E}. Verify that every consecutive pair in each reported example exists, including its closing edge. Remove E → D and check that only one group remains.
-
-**Tests.** `npm run test:graph`
-
-| Record after using Code0             | Your notes |
-| ------------------------------------ | ---------- |
-| Date and task actually performed     |            |
-| Actual suggestions or response       |            |
-| Accepted changes and reasons         |            |
-| Rejected suggestions and reasons     |            |
-| Commands, observed results and fixes |            |
-| Final outcome                        |            |
-| Commit reference, if any             |            |
-| Optional screenshot link             |            |
-
-</details>
+Activities 3–5 are proposed reviews. Their results and evidence fields are blank until each activity is carried out. See the [commit and verification steps](submission.md#record-a-code0-review) for the workflow.
 
 <details>
 <summary>Activity 3 — MongoDB isolation and input validation</summary>

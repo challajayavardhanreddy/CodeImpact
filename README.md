@@ -165,7 +165,9 @@ The production build writes `client/dist`. For hosting, serve that folder with a
 
 ChatGPT/Codex assisted with design, implementation, testing and documentation. In [Code0 Activity 1](docs/code0-usage.md), CodeZero flagged a possible error for components with no callers. The [review and example](docs/code0-usage.md#review-and-decision) show why the existing check works. CodeZero added two tests locally, and Codex recreated the cases for this repository. They cover a 250-component chain and two disconnected cycles.
 
-The [verification record](docs/testing.md) covers **69 passing tests**, including **28 graph tests**, plus lint, the production build and a separate Chromium walkthrough.
+In [Code0 Activity 2](docs/code0-usage.md#activity-2), a proposed change to Tarjan’s algorithm missed a circular group in 48 of 120 node orderings. The original check stayed in place. CodeZero added three regression tests covering an already completed group, a self-loop and the removal of an edge that breaks a cycle.
+
+The [verification record](docs/testing.md) covers **72 passing tests**, including **31 graph tests**, plus lint, the production build and a separate Chromium walkthrough.
 
 - [Complete API guide and examples](docs/api-documentation.md)
 - [Testing and observed fixes](docs/testing.md)

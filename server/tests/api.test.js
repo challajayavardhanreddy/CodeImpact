@@ -176,3 +176,50 @@ describe.sequential('isolated user workflow', () => {
 it('rejects a tampered session cookie', async () => {
   await request(app).get('/api/auth/me').set('Cookie', 'codeimpact=not.a.token').expect(401)
 })
+
+// Activity 3: Codex recreated these two tests from the developer's CodeZero screenshots.
+describe('dependency creation permissions', () => {
+  async function registerAgent(name) {
+    const agent = request.agent(app)
+    const account = { name, email: randomUUID() + '@example.test', password: randomUUID() }
+    await call(agent, 'post', '/auth/register', account, 201)
+    return agent
+  }
+
+  it('cross-user dependency creation is prevented', async () => {
+    const alice = await registerAgent('Alice')
+    const bob = await registerAgent('Bob')
+    const project = await call(alice, 'post', '/projects', { name: 'Alice project' }, 201)
+    const base = '/projects/' + project._id
+    const portal = await call(alice, 'post', base + '/components', node('Portal'), 201)
+    const billing = await call(alice, 'post', base + '/components', node('Billing'), 201)
+    const path = base + '/dependencies'
+    const body = link(portal._id, billing._id)
+    const before = await call(alice, 'get', base + '/graph')
+
+    await call(bob, 'post', path, body, 404)
+    expect(await Dependency.countDocuments({ project: project._id })).toBe(0)
+    expect(await call(alice, 'get', base + '/graph')).toEqual(before)
+
+    const created = await call(alice, 'post', path, body, 201)
+    expect(created).toMatchObject(body)
+    const stored = await Dependency.find({ project: project._id }).lean()
+    expect(stored).toHaveLength(1)
+    expect(String(stored[0]._id)).toBe(created._id)
+    expect(String(stored[0].owner)).toBe(project.owner)
+    expect(String(stored[0].source)).toBe(portal._id)
+    expect(String(stored[0].target)).toBe(billing._id)
+  })
+
+  it('dependency creation in a nonexistent project returns 404', async () => {
+    const user = await registerAgent('Casey')
+    const missingProject = '5'.repeat(24)
+    const path = '/projects/' + missingProject + '/dependencies'
+    const body = link('6'.repeat(24), '7'.repeat(24))
+    const before = await Dependency.countDocuments()
+
+    await call(user, 'post', path, body, 404)
+    expect(await Dependency.countDocuments({ project: missingProject })).toBe(0)
+    expect(await Dependency.countDocuments()).toBe(before)
+  })
+})

@@ -141,3 +141,31 @@ it('detects two disconnected circular dependency groups', () => {
   expect(fromC.affected).toEqual([{ id: 'D', distance: 1, path: ['C', 'D'] }])
   expect([...fromC.unaffected].sort()).toEqual(['A', 'B'])
 })
+
+it('previously completed SCC does not interfere with remaining group', () => {
+  // D→E→D forms first SCC, then A→B→A and A→C→A forms second SCC {A,B,C}
+  const groups = loops('DEABC', 'AB BA AC CA CD DE ED')
+  expect(groups).toHaveLength(2)
+  const sccNames = groups.map((g) => [...g.members].sort().join('')).sort()
+  expect(sccNames).toEqual(['ABC', 'DE'])
+})
+
+it('detects self-loop at algorithm level', () => {
+  const groups = loops('A', 'AA')
+  expect(groups).toHaveLength(1)
+  expect(groups[0].members).toEqual(['A'])
+  expect(groups[0].path).toEqual(['A', 'A'])
+})
+
+it('removing a cycle-forming edge breaks that cycle only', () => {
+  // Two SCCs: {A,B,C} and {D,E} connected by C→D
+  const groupsBefore = loops('ABCDE', 'AB BA AC CA CD DE ED')
+  expect(groupsBefore).toHaveLength(2)
+  const beforeNames = groupsBefore.map((g) => [...g.members].sort().join('')).sort()
+  expect(beforeNames).toEqual(['ABC', 'DE'])
+
+  // Remove ED edge - {D,E} cycle breaks, only {A,B,C} remains
+  const groupsAfter = loops('ABCDE', 'AB BA AC CA CD DE')
+  expect(groupsAfter).toHaveLength(1)
+  expect([...groupsAfter[0].members].sort().join('')).toEqual('ABC')
+})
